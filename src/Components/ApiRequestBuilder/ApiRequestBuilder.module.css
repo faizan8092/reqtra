@@ -1,0 +1,834 @@
+/* Main Container */
+.container {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  border-radius: 16px;
+  overflow: hidden;
+
+}
+
+
+/* Request URL Section */
+.requestSection {
+  padding: 16px;
+  background-color: #374151;
+  border-bottom: 1px solid #4b5563;
+}
+
+.requestForm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Closed select (shows the chosen method color) */
+.methodSelect {
+  --method-color: #1472e6;           /* fallback */
+  color: var(--method-color);        /* only affects the closed control */
+  border: 1px solid var(--method-color);
+  background: transparent;
+  padding: 6px 8px;
+  border-radius: 6px;
+  gap:2px;
+  /* optional dot */
+  font-weight: 600;
+  background-repeat: no-repeat;
+  background-position: 8px 50%;
+  
+}
+
+/* map methods -> color for the closed control */
+.methodSelect[data-method="GET"]    { --method-color: #17b26a; }
+.methodSelect[data-method="POST"]   { --method-color: #ef6820; }
+.methodSelect[data-method="PUT"]    { --method-color: #2e90fa; }
+.methodSelect[data-method="DELETE"] { --method-color: #f04438; }
+.methodSelect[data-method="PATCH"]  { --method-color: #ee46bc; }
+
+/* OPENED DROPDOWN: stop inheriting color from <select> */
+.methodSelect option { color: initial !important; }
+
+/* give each option its own color */
+.methodSelect option[value="GET"]    { color: #17b26a !important; font-weight: 600; }
+.methodSelect option[value="POST"]   { color: #ef6820 !important; font-weight: 600;}
+.methodSelect option[value="PUT"]    { color: #2e90fa !important; font-weight: 600;}
+.methodSelect option[value="DELETE"] { color: #f04438 !important; font-weight: 600;}
+.methodSelect option[value="PATCH"]  { color: #ee46bc !important; font-weight: 600;}
+
+.methodSelect option {
+  background-color: #374151;  /* dropdown row background */
+             /* dropdown row text */
+}
+
+.methodSelect:focus {
+
+}
+
+/* Card & header */
+.respCard {
+  border: 1px solid #374151;
+  border-radius: 10px;
+  background: #1f2937;
+  overflow: hidden;
+}
+
+.respHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid #374151;
+  background: #111827;
+}
+
+.respHeader .left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.respHeader .right { display: flex; gap: 8px; }
+
+/* Status pill */
+.statusPill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.pillDefault { background: #374151; color: #d1d5db; }
+.pillSuccess { background: #064e3b; color: #10b981; border-color: #047857; }
+.pillRedirect { background: #1e3a8a; color: #60a5fa; border-color: #3730a3; }
+.pillClientErr { background: #7f1d1d; color: #f87171; border-color: #dc2626; }
+.pillServerErr { background: #581c87; color: #c084fc; border-color: #7c3aed; }
+
+.metaChip {
+  background: #374151;
+  color: #d1d5db;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+/* URL + method line */
+.reqLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #374151;
+  background: #1f2937;
+}
+.methodBadge {
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #3A6DFF;
+  color: #fff;
+}
+.urlText {
+  font-size: 13px;
+  color: #e5e7eb;
+  word-break: break-all;
+}
+
+/* Tabs */
+.tabBar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 8px 0 8px;
+  border-bottom: 1px solid #374151;
+  background: #1f2937;
+}
+.tabBtn {
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 8px 8px 0 0;
+  font-weight: 600;
+  color: #9ca3af;
+  cursor: pointer;
+}
+.tabBtn:hover { color: #e5e7eb; }
+.tabActive {
+  color: #e5e7eb;
+  background: #111827;
+  border: 1px solid #374151;
+  border-bottom: 0;
+}
+
+/* Panel */
+.panel {
+  padding: 10px;
+  background: #111827;
+}
+
+/* Code block */
+.codeBlock {
+  margin: 0;
+  padding: 12px 14px;
+  background: #0b1120;
+  color: #e6edf3;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: auto;
+  border: 1px solid #1f2937;
+}
+
+/* Key-value grid (headers) */
+.kvGrid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 6px 10px;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 12px;
+}
+.k { font-weight: 600; color: #d1d5db; word-break: break-word; }
+.v { color: #e5e7eb; word-break: break-word; }
+.emptyNote { color: #9ca3af; font-style: italic; }
+
+/* Request section */
+.reqPanel { display: grid; gap: 12px; }
+.reqGroup { background: #1f2937; border: 1px solid #374151; border-radius: 8px; padding: 12px; }
+.reqTitle { font-weight: 700; margin-bottom: 8px; color: #e5e7eb; }
+
+.errorStrip {
+  background: #7f1d1d;
+  color: #fca5a5;
+  /* border: 1px solid #dc2626; */
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin: 8px 12px 0 12px;
+}
+
+/* Make code block nice to read (optional if you already have this) */
+.codeBlock code {
+  /* font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; */
+  white-space: pre;
+}
+
+/* JSON syntax colors (no theme wrapper) */
+:global(.jsonKey)     { color: #10b981; } /* keys - blue 300 */
+:global(.jsonString)  { color: #ce9178; } /* strings - emerald 200 */
+:global(.jsonNumber)  { color: #fcd34d; } /* numbers - amber 300 */
+:global(.jsonBoolean) { color: #c4b5fd; } /* booleans - violet 300 */
+:global(.jsonNull    ){ color: #9ca3af; } /* null - gray 400 */
+
+
+/* Buttons */
+.ghostBtn {
+  border: 1px solid #374151;
+  background: #1f2937;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #d1d5db;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.ghostBtn:hover { background: #111827; }
+
+
+.urlInput {
+  flex: 1;
+  background-color: #4b5563;
+  color: white;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.urlInput:focus {
+  border-color: #007DFF;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.urlInput::placeholder {
+  color: #9ca3af;
+}
+
+.sendButton {
+  background-color: #007DFF;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.sendButton:hover {
+  background-color: #2563eb;
+}
+
+.stopButton {
+  background-color: #007DFF;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.stopButton:hover {
+  background-color: #2563eb;
+}
+
+.pauseButton {
+  background-color: #007DFF;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.pauseButton:hover {
+  background-color: #2563eb;
+}
+
+.sendButton:disabled {
+  background-color: #5a5a5a;
+  cursor: not-allowed;
+  color: #959393;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid white;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Tabs */
+.tabsContainer {
+  display: flex;
+  border-bottom: 1px solid #4b5563;
+}
+
+.tab {
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  color: #9ca3af;
+}
+
+.tab:hover {
+  color: white;
+  background-color: #374151;
+}
+
+.tabActive {
+  color: white;
+  border-bottom: 2px solid #007DFF;
+  background-color: #374151;
+}
+
+.tabCount {
+  margin-left: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+  background-color: #4b5563;
+  border-radius: 9999px;
+}
+
+.tabIndicator {
+  margin-left: 4px;
+  width: 8px;
+  height: 8px;
+  background-color: #10b981;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Tab Content */
+.tabContent {
+  padding: 16px;
+}
+
+.tabTitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: #d1d5db;
+  margin-bottom: 12px;
+}
+
+/* Key-Value Table */
+.tableContainer {
+  margin-bottom: 16px;
+}
+
+.tableHeader {
+  display: grid;
+  grid-template-columns: 1fr 3fr 3fr 4fr 1fr;
+  gap: 16px;
+  padding: 12px;
+  background-color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  color: #d1d5db;
+  border-radius: 6px 6px 0 0;
+  border: 1px solid #4b5563;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 1fr 3fr 3fr 4fr 1fr;
+  gap: 16px;
+  padding: 12px;
+  align-items: center;
+  border-left: 1px solid #4b5563;
+  border-right: 1px solid #4b5563;
+  border-bottom: 1px solid #4b5563;
+  transition: background-color 0.2s;
+}
+
+.tableRow:hover {
+  background-color: #374151;
+}
+
+.checkbox {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background-color: #007DFF;
+  border: 1px solid #b4b5b6;
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+}
+
+.checkbox:checked {
+  background-color: #007DFF;
+  border-color: #007DFF;
+}
+
+.checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0px;
+  width: 6px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+
+
+.inputField {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 14px;
+}
+
+.inputField::placeholder {
+  color: #6b7280;
+}
+
+.removeButton {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+.removeButton:hover {
+  color: #ef4444;
+}
+
+.addButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: #007DFF;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 12px;
+  border: 1px solid #4b5563;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  transition: color 0.2s;
+}
+
+.addButton:hover {
+  color: #60a5fa;
+}
+
+/* Form Data Table */
+.formDataHeader {
+  display: grid;
+  grid-template-columns: 1fr 2fr 4fr 4fr 1fr;
+  gap: 16px;
+  padding: 12px;
+  background-color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  color: #d1d5db;
+  border-radius: 6px 6px 0 0;
+  border: 1px solid #4b5563;
+}
+
+.formDataRow {
+  display: grid;
+  grid-template-columns: 1fr 2fr 4fr 4fr 1fr;
+  gap: 16px;
+  padding: 12px;
+  align-items: center;
+  border-left: 1px solid #4b5563;
+  border-right: 1px solid #4b5563;
+  border-bottom: 1px solid #4b5563;
+  transition: background-color 0.2s;
+}
+
+.formDataRow:hover {
+  background-color: #374151;
+}
+
+.valueContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fileUploadLabel {
+  cursor: pointer;
+}
+
+.fileUploadButton {
+  background-color: #007DFF;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.fileUploadButton:hover {
+  background-color: #007DFF;
+}
+
+.hiddenFileInput {
+  display: none;
+}
+
+.fileName {
+  font-size: 14px;
+  color: #d1d5db;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.changeButton {
+  background-color: #007DFF;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.changeButton:hover {
+  background-color: #2563eb;
+}
+
+.typeSelect {
+  background-color: #4b5563;
+  color: white;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.typeSelect:focus {
+  border-color: #007DFF;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+/* Authorization Section */
+.authContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  width: 90%
+}
+
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #d1d5db;
+  margin-bottom: 8px;
+}
+
+.select {
+  width: 100%;
+  background-color: #4b5563;
+  color: white;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.select:focus {
+  border-color: #007DFF;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.input {
+  width: 100%;
+  background-color: #4b5563;
+  color: white;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input:focus {
+  border-color: #007DFF;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.input::placeholder {
+  color: #9ca3af;
+}
+
+.gridCols2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Body Section */
+.bodyContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.textarea {
+  width: 100%;
+  background-color: #4b5563;
+  color: white;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+  padding: 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  resize: vertical;
+  min-height: 200px;
+}
+
+.textarea:focus {
+  border-color: #007DFF;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+.textarea::placeholder {
+  color: #9ca3af;
+}
+
+.jsonTextarea {
+  font-family: 'Courier New', monospace;
+}
+
+/* Response Section */
+.responseSection {
+  border-top: 1px solid #4b5563;
+}
+
+.responseContainer {
+  padding: 16px;
+}
+
+.responseTitle {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.errorContainer {
+  background-color: #7f1d1d;
+  border: 1px solid #dc2626;
+  color: #fecaca;
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.responseDataContainer {
+  background-color: #374151;
+  /* border: 1px solid #6b7280; */
+  /* border-radius: 4px; */
+}
+
+.responseData[data-json="true"] {
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  background: #1e293b;
+  /* border: 1px solid #334155; */
+  /* border-radius: 8px; */
+  overflow: auto;
+
+  max-height: 400px;
+  white-space: pre-wrap;
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+  position: relative;
+
+  /* Color scheme using CSS custom properties */
+  --json-key-color: #7dd3fc;
+  /* Light blue for keys */
+  --json-string-color: #4ade80;
+  /* Green for string values */
+  --json-number-color: #fb923c;
+  /* Orange for numbers */
+  --json-boolean-color: #a78bfa;
+  /* Purple for booleans */
+  --json-null-color: #6b7280;
+  /* Gray for null */
+  --json-brace-color: #f3f4f6;
+  /* Light gray for braces */
+
+  color: var(--json-string-color);
+}
+
+/* Style the container to look more like a JSON viewer */
+/* Base container with proper text wrapping */
+.responseData[data-json="true"] {
+  padding: 16px;
+  padding-left: 50px;
+  /* Space for line numbers */
+  font-size: 13px;
+  line-height: 1.6;
+  background: #1e293b;
+  border: 1px solid #334155;
+  /* border-radius: 8px; */
+  overflow: auto;
+  max-height: 400px;
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+  position: relative;
+  color: #10b981;
+
+  /* Key fixes for text wrapping */
+  white-space: pre-wrap;
+  /* Preserve formatting but allow wrapping */
+  word-wrap: break-word;
+  /* Break long words */
+  word-break: break-all;
+  /* Break anywhere if needed */
+  overflow-wrap: break-word;
+  /* Modern property for word breaking */
+  max-width: 100%;
+  /* Ensure container doesn't exceed parent */
+  box-sizing: border-box;
+  /* Include padding in width calculation */
+}
+
+/* Style the container to look more like a JSON viewer */
+
+
+/* Enhanced scrollbar */
+.responseData[data-json="true"]::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+
+}
+
+.responseData[data-json="true"]::-webkit-scrollbar-track {
+  background: #334155;
+  /* border-radius: 4px; */
+}
+
+.responseData[data-json="true"]::-webkit-scrollbar-thumb {
+  background: #64748b;
+  /* border-radius: 4px; */
+}
+
+.responseData[data-json="true"]::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Selection styling */
+.responseData[data-json="true"]::selection {
+  background: rgba(59, 130, 246, 0.3);
+  color: white;
+}
+
+/* Hover effect */
+.responseData[data-json="true"]:hover {
+  border-color: #475569;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.1);
+}
+
+/* Focus effect */
+.responseData[data-json="true"]:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.responseData[data-json="true"] {
+  padding-left: 50px;
+}

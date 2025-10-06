@@ -1,0 +1,282 @@
+.configurationContainer {
+  display: flex;
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: auto;
+  margin-top: 16px;
+  border: 1px solid rgb(69, 69, 69)
+}
+
+.configSection {
+  background-color: #1f2937; /* Dark section background */
+  padding: 24px;
+  flex: 1;
+}
+
+.rampSection {
+  background-color: #111827; /* Slightly darker ramp section */
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: #f9fafb; /* Light text for titles */
+  margin: 0 0 24px 0;
+}
+
+.configItem {
+  margin-bottom: 28px;
+}
+
+.configHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.infoIcon {
+  width: 16px;
+  height: 16px;
+  color: #9ca3af; /* Light gray for icons */
+}
+
+.configLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #e5e7eb;
+}
+
+.sliderContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sliderWrapper {
+  position: relative;
+  height: 6px;
+  background-color: #4b5563; /* Darker track background */
+  border-radius: 3px;
+}
+
+.slider {
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  background: transparent;
+  outline: none;
+  border-radius: 3px;
+  -webkit-appearance: none;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1f2937;
+  border: 3px solid #3b82f6;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1f2937;
+  border: 3px solid #3b82f6;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.sliderFill {
+  position: absolute;
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);
+  border-radius: 3px;
+  transition: width 0.2s ease;
+  z-index: 1;
+}
+
+.inputGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.numberInput {
+  width: 80px;
+  padding: 8px 12px;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  background-color: #1f2937;
+  color: #f9fafb;
+}
+
+.numberInput:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.inputUnit {
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+.inputSuffix {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-left: auto;
+}
+
+.getMore {
+  color: #3b82f6;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.getMore:hover {
+  color: #2563eb;
+}
+
+.rampContent {
+  display: flex;
+  gap: 32px;
+}
+
+.rampControls {
+  flex: 0 0 200px;
+}
+
+.selectWrapper {
+  position: relative;
+}
+
+.customSelect {
+  width: 100%;
+  padding: 8px 32px 8px 12px;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: #1f2937;
+  color: #f9fafb;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.customSelect:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.selectIcon {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.chartContainer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.chart {
+  height: 100%;
+  background-color: #1f2937;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.chartGrid {
+  height: 100%;
+  display: grid;
+  grid-template-areas: 
+    ". chart"
+    "y-axis chart"
+    ". x-axis";
+  grid-template-rows: 20px 1fr 20px;
+  grid-template-columns: 40px 1fr;
+  gap: 8px;
+}
+
+.yAxis {
+  grid-area: y-axis;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-right: 8px;
+}
+
+.xAxis {
+  grid-area: x-axis;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.yLabel, .xLabel {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.chartArea {
+  grid-area: chart;
+  border-left: 1px solid #4b5563;
+  border-bottom: 1px solid #4b5563;
+  position: relative;
+}
+
+.chartSvg {
+  width: 100%;
+  height: 100%;
+}
+
+.chartLine {
+  filter: drop-shadow(0 2px 4px rgba(59, 130, 246, 0.3));
+}
+
+/* Loading skeleton styles */
+.loadingSkeleton {
+  display: flex;
+  gap: 1px;
+  background-color: #374151;
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 1000px;
+  height: 300px;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.loadingSection {
+  background-color: #1f2937;
+  padding: 24px;
+  flex: 1;
+}
+
+.loadingRampSection {
+  background-color: #111827;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: .5;
+  }
+}

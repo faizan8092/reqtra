@@ -1,0 +1,73 @@
+/* Main dashboard container */
+.dashboard-container {
+  display: flex;
+  width: 100%;
+  background: grey;
+  overflow: hidden;
+}
+
+.dashboardContainer {
+  display: flex;
+  width: min(100%); /* Full width up to 1400px max */
+  background: grey;
+  overflow: hidden;
+  height: calc(100vh - 50px);
+}
+
+
+.dashboard-container.dragging {
+  user-select: none;
+}
+
+/* Dashboard panes */
+.dashboard-pane {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.dashboard-pane-left {
+  background: #111;
+}
+
+.dashboard-pane-middle {
+  background: #fff;
+}
+
+.dashboard-pane-right {
+  background: #fff;
+}
+
+/* Resize handles with hover effects */
+.resize-handle {
+  width: 2px;
+  cursor: ew-resize;
+  touch-action: none;
+  background: transparent;
+  border-left: 1px solid #343434ff;
+  border-right: 1px solid #343434ff;
+  transition: border-color 0.2s ease;
+}
+
+.resize-handle:hover {
+  border-left: 1px solid #007acc;
+  border-right: 1px solid #007acc;
+}
+
+.resize-handle:active {
+  border-left: 1px solid #005fa3;
+  border-right: 1px solid #005fa3;
+}
+
+/* Optional: Add a subtle background on hover for better visibility */
+.resize-handle:hover {
+  background: rgba(0, 122, 204, 0.1);
+  border-left: 1px solid #007acc;
+  border-right: 1px solid #007acc;
+}
+
+.resize-handle:active {
+  background: rgba(0, 95, 163, 0.2);
+  border-left: 1px solid #005fa3;
+  border-right: 1px solid #005fa3;
+}
