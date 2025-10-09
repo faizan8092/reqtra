@@ -4,6 +4,8 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { ChevronDownIcon, MagnifyingGlassIcon, FolderIcon } from '@heroicons/react/24/outline';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCollections, setActiveRequest } from '@/app/redux/slices/collectionSlice';
+import Skeleton from '@mui/material/Skeleton';
+import Box from '@mui/material/Box';
 import Styles from './Sidebar.module.css';
 
 const Sidebar = () => {
@@ -19,6 +21,79 @@ const Sidebar = () => {
     dispatch(fetchCollections());
   }, [dispatch]);
 
+  // Skeleton Loading Component
+  const SkeletonLoader = () => (
+    <Box sx={{ padding: '8px 0' }}>
+      {/* Render 3 folder sections with nested items */}
+      {Array.from(new Array(3)).map((_, folderIndex) => (
+        <Box key={folderIndex} sx={{ marginBottom: 3 }}>
+          {/* Folder Header */}
+          <Box 
+            sx={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              padding: '8px 12px',
+              marginBottom: 1
+            }}
+          >
+            <Skeleton 
+              variant="circular" 
+              width={16} 
+              height={16} 
+              sx={{ marginRight: 1.5, bgcolor: 'rgba(255, 255, 255, 0.1)' }} 
+            />
+            <Skeleton 
+              variant="text" 
+              width={120} 
+              height={20} 
+              sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} 
+            />
+            <Box sx={{ flexGrow: 1 }} />
+            <Skeleton 
+              variant="circular" 
+              width={16} 
+              height={16} 
+              sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} 
+            />
+          </Box>
+
+          {/* Nested Request Items */}
+          {Array.from(new Array(4 + folderIndex)).map((_, itemIndex) => (
+            <Box 
+              key={itemIndex}
+              sx={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                padding: '8px 12px 8px 32px',
+                marginBottom: 0.5
+              }}
+            >
+              {/* Method Badge Skeleton */}
+              <Skeleton 
+                variant="rectangular" 
+                width={itemIndex % 3 === 0 ? 42 : itemIndex % 3 === 1 ? 38 : 35} 
+                height={20} 
+                sx={{ 
+                  marginRight: 1.5, 
+                  borderRadius: '4px',
+                  bgcolor: 'rgba(255, 255, 255, 0.1)'
+                }} 
+              />
+              
+              {/* Request Name Skeleton */}
+              <Skeleton 
+                variant="text" 
+                width={`${Math.random() * 30 + 50}%`} 
+                height={18} 
+                sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} 
+              />
+            </Box>
+          ))}
+        </Box>
+      ))}
+    </Box>
+  );
+
   // Search function that filters items and folders
   const searchItems = (items, searchTerm, level = 0, parentKey = '') => {
     if (!items || !Array.isArray(items) || !searchTerm.trim()) return items;
@@ -31,10 +106,8 @@ const Sidebar = () => {
       const itemMatches = itemName.includes(lowercaseSearch);
 
       if (item.item && Array.isArray(item.item)) {
-        // This is a folder
         const filteredChildren = searchItems(item.item, searchTerm, level + 1, itemKey);
         
-        // Include folder if it matches or has matching children
         if (itemMatches || filteredChildren.length > 0) {
           filtered.push({
             ...item,
@@ -42,7 +115,6 @@ const Sidebar = () => {
           });
         }
       } else {
-        // This is a request/item
         if (itemMatches) {
           filtered.push(item);
         }
@@ -65,7 +137,6 @@ const Sidebar = () => {
           
           if (item.item && Array.isArray(item.item)) {
             sectionsToExpand[itemKey] = true;
-            // Recursively expand nested folders
             const nestedSections = expandAllSections(item.item, level + 1, itemKey);
             Object.assign(sectionsToExpand, nestedSections);
           }
@@ -100,16 +171,14 @@ const Sidebar = () => {
     
     return items.flatMap((item) => {
       if (item.item && Array.isArray(item.item)) {
-        // This is a folder - recursively extract its contents
         return extractRequests(item.item, level + 1);
       }
-      // This is a leaf request
       return {
         request_id: item.id,
         name: item.name,
         method: item.request?.method || 'GET',
         request: item.request,
-        level: level // Track nesting level for styling
+        level: level
       };
     });
   };
@@ -122,7 +191,6 @@ const Sidebar = () => {
       const itemKey = `${parentKey}-${item.name || item.id}-${index}`;
       
       if (item.item && Array.isArray(item.item)) {
-        // This is a folder
         const hasMatchingName = searchTerm.trim() && 
           (item.name || '').toLowerCase().includes(searchTerm.toLowerCase());
         
@@ -158,7 +226,6 @@ const Sidebar = () => {
           </div>
         );
       } else {
-        // This is a request/file
         const isActive = activeId === item.id;
         const hasMatchingName = searchTerm.trim() && 
           (item.name || '').toLowerCase().includes(searchTerm.toLowerCase());
@@ -237,26 +304,6 @@ const Sidebar = () => {
 
   return (
     <div className={Styles.sidebar}>
-      {/* <div className={Styles['tab-container']}>
-        <button
-          className={`${Styles.tab} ${activeTab === 'Collections' ? Styles.active : ''}`}
-          onClick={() => setActiveTab('Collections')}
-          type="button"
-        >
-          Collections
-        </button>
-        <button
-          className={`${Styles.tab} ${activeTab === 'History' ? Styles.active : ''}`}
-          onClick={() => setActiveTab('History')}
-          type="button"
-        >
-          History
-        </button>
-        <button className={Styles['search-btn']} type="button" onClick={() => document.querySelector(`.${Styles['search-input']}`).focus()}>
-          <MagnifyingGlassIcon className={Styles['search-icon']} />
-        </button>
-      </div> */}
-
       <div className={Styles['search-container']}>
         <input
           type="text"
@@ -278,7 +325,7 @@ const Sidebar = () => {
       </div>
 
       <div className={Styles['sections-container']}>
-        {loading && <p>Loading...</p>}
+        {loading && <SkeletonLoader />}
         {error && <p>Error: {error}</p>}
         {!loading && !error && (
           <>
@@ -300,7 +347,7 @@ const Sidebar = () => {
                     {collectionsRequests?.collection?.info?.name || 'Collection'}
                     {searchTerm.trim() && (
                       <span className={Styles['search-results-count']}>
-                        ({filteredData.length} result{filteredData.length !== 1 ? 's' : ''})
+                        ({filteredData .length} result{filteredData.length !== 1 ? 's' : ''})
                       </span>
                     )}
                   </span>

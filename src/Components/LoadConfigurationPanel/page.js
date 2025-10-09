@@ -4,33 +4,35 @@ import React, { useState, useEffect } from 'react';
 import { ChevronDownIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import styles from './LoadConfigurationPanel.module.css';
 import { useDispatch } from 'react-redux';
-import { setTotalUsers, setDuration, setRampupTime, setRampupSteps } from '../../app/redux/slices/loadConfigSlice'; // Make sure to import your actions
+import { setLoadConfig } from '../../app/redux/slices/loadConfigSlice';
+
 
 const LoadConfigurationPanel = () => {
-//   const dispatch = useDispatch();
-//   const strokeDashoffset = (totalUsers / 10000) * 100; // Example calculation
-// const validDashOffset = !isNaN(strokeDashoffset) ? strokeDashoffset : 0; // Ensure no NaN
+  const dispatch = useDispatch(); // ✅ You need this!
 
-  const [totalUsers, setTotalUsers] = useState(500);
-  const [duration, setDuration] = useState(5);
+  const [totalUsers, setTotalUsers] = useState(1);
+  const [duration, setDuration] = useState(1);
   const [rampupTime, setRampupTime] = useState('1m');
   const [rampupSteps, setRampupSteps] = useState('3');
 
-  //  // Dispatch to Redux after component mounts and state variables change
-  // useEffect(() => {
-  //   // Dispatch actions to Redux store when state changes
-  //   dispatch(setTotalUsers(totalUsers));
-  //   dispatch(setDuration(duration));
-  //   dispatch(setRampupTime(rampupTime));
-  //   dispatch(setRampupSteps(rampupSteps));
-  // }, [totalUsers, duration, rampupTime, rampupSteps, dispatch]);
+  // ✅ Dispatch to Redux whenever local state changes
+  useEffect(() => {
+  dispatch(
+    setLoadConfig({
+      totalUsers,
+      concurrency_level: duration,
+      rampupTimeOut: rampupTime,
+      rampupSteps
+    })
+  );
+}, [totalUsers, duration, rampupTime, rampupSteps, dispatch]);
 
-  // // Slider change handler
-  // const handleSliderChange = (value, setter, max) => {
-  //   const numValue = Math.min(value, max);
-  //   setter(numValue);
-  // };
 
+  // Slider handler
+  const handleSliderChange = (value, setter, max) => {
+    const numValue = Math.min(value, max);
+    setter(numValue);
+  };
 
   return (
     <div className={styles.configurationContainer}>

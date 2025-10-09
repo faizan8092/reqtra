@@ -17,7 +17,7 @@ const metrics = useSelector((s) => s.perfMetrics, shallowEqual);
 
 //   if (!metrics || metrics.totalRequests === 0) return <div>No metrics yet.</div>;
 
-  const done = metrics.successful + metrics.failed;
+ // const done = metrics.successful + metrics.failed;
 //   console.log(metrics)
     
 

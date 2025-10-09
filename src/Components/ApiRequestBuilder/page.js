@@ -5,13 +5,16 @@ import { PaperAirplaneIcon, PlusIcon, XMarkIcon, StopIcon, PauseIcon, PlayIcon, 
 import styles from './ApiRequestBuilder.module.css';
 import { useSelector, useDispatch } from 'react-redux';
 import { setMetrics, resetMetrics } from '../../app/redux/slices/perfMetricsSlice';
+import ApiResponseViewer from '../ApiResponseViewer/page';
+import { replaceVariables } from '@/app/utils/environmentVariables';
 
 
 
-const ApiRequestBuilder = ({
-    onRequestChange,
-    onSendRequest
-}) => {
+const ApiRequestBuilder = ({onRequestChange,onSendRequest}) => {
+
+    const loadConfig = useSelector((state) => state.loadConfig);
+    console.log(loadConfig,loadConfig.totalUsers)
+
     const dispatch = useDispatch();
     const [activeTab, setActiveTab] = useState('params');
     const [isLoading, setIsLoading] = useState(false);
@@ -20,8 +23,10 @@ const ApiRequestBuilder = ({
     const [error, setError] = useState(null);
 
     // Performance Testing Configuration (matching HTML file)
-    const [batchCount, setBatchCount] = useState(1);
-    const [concurrency, setConcurrency] = useState(10);
+    const [batchCount, setBatchCount] = useState(loadConfig.totalUsers);
+    // console.log("BatchCount:", batchCount)
+    const [concurrency, setConcurrency] = useState(loadConfig.concurrency_level);
+    console.log("Total concurrency:", loadConfig.concurrency_level)
     const [requestTimeout, setRequestTimeout] = useState(30000);
     const [apiResponse, setApiResponse] = useState(null);
     //console.log("response from the API", apiResponse)
@@ -112,7 +117,14 @@ const ApiRequestBuilder = ({
         }
     });
 
+
     const { activeRequest } = useSelector((state) => state.collections);
+
+    useEffect(() => {
+        setApiResponse(null)
+
+    }, [activeRequest])
+
 
     useEffect(() => {
         if (activeRequest?.request) {
@@ -300,7 +312,7 @@ const ApiRequestBuilder = ({
         m.rpsHistory = [...m.rpsHistory, rps].slice(-5);
 
         const newMetrics = {
-            totalRequests: batchCount,
+            totalRequests: loadConfig.totalUsers,
             successful: m.successfulRequests,
             failed: m.failedRequests,
             retried: m.retriedRequests,
@@ -350,73 +362,91 @@ const ApiRequestBuilder = ({
 
     // Build request options (no global signal; per-request controllers used instead)
     const buildRequestOptions = () => {
-        let finalUrl = request.url.replace('{{baseURL}}', 'https://dapi.egrowthengine.com/v1');
+    // Get current environment from somewhere - you can add state for this
+    const currentEnvironment = 'dev'; // or get from props/context/state
+    
+    // Replace variables in URL
+    let finalUrl = replaceVariables(request.url, currentEnvironment);
 
-        const queryParams = new URLSearchParams();
+    const queryParams = new URLSearchParams();
 
-        // include user params
-        request.params
-            .filter(param => param.checked && param.key)
-            .forEach(param => queryParams.append(param.key, param.value));
+    // Replace variables in params
+    request.params
+        .filter(param => param.checked && param.key)
+        .forEach(param => {
+            const key = replaceVariables(param.key, currentEnvironment);
+            const value = replaceVariables(param.value, currentEnvironment);
+            queryParams.append(key, value);
+        });
 
-        const headers = {};
-        request.headers
-            .filter(header => header.checked && header.key)
-            .forEach(header => { headers[header.key] = header.value; });
+    const headers = {};
+    
+    // Replace variables in headers
+    request.headers
+        .filter(header => header.checked && header.key)
+        .forEach(header => {
+            const key = replaceVariables(header.key, currentEnvironment);
+            const value = replaceVariables(header.value, currentEnvironment);
+            headers[key] = value;
+        });
 
-        // auth
-        if (request.authorization.type === 'bearer' && request.authorization.token) {
-            headers['Authorization'] = `Bearer ${request.authorization.token}`;
-        } else if (request.authorization.type === 'basic' && request.authorization.username && request.authorization.password) {
-            const credentials = btoa(`${request.authorization.username}:${request.authorization.password}`);
-            headers['Authorization'] = `Basic ${credentials}`;
-        } else if (request.authorization.type === 'api-key' && request.authorization.apiKey && request.authorization.apiKeyName) {
-            if (request.authorization.apiKeyLocation === 'header') {
-                headers[request.authorization.apiKeyName] = request.authorization.apiKey;
-            }
+    // Replace variables in authorization
+    if (request.authorization.type === 'bearer' && request.authorization.token) {
+        const token = replaceVariables(request.authorization.token, currentEnvironment);
+        headers['Authorization'] = `Bearer ${token}`;
+    } else if (request.authorization.type === 'basic' && request.authorization.username && request.authorization.password) {
+        const username = replaceVariables(request.authorization.username, currentEnvironment);
+        const password = replaceVariables(request.authorization.password, currentEnvironment);
+        const credentials = btoa(`${username}:${password}`);
+        headers['Authorization'] = `Basic ${credentials}`;
+    } else if (request.authorization.type === 'api-key' && request.authorization.apiKey && request.authorization.apiKeyName) {
+        const keyName = replaceVariables(request.authorization.apiKeyName, currentEnvironment);
+        const keyValue = replaceVariables(request.authorization.apiKey, currentEnvironment);
+        
+        if (request.authorization.apiKeyLocation === 'header') {
+            headers[keyName] = keyValue;
+        } else if (request.authorization.apiKeyLocation === 'query') {
+            queryParams.append(keyName, keyValue);
         }
+    }
 
-        // **API key in query must be appended BEFORE url is built**
-        if (
-            request.authorization.type === 'api-key' &&
-            request.authorization.apiKeyLocation === 'query' &&
-            request.authorization.apiKeyName &&
-            request.authorization.apiKey
-        ) {
-            queryParams.append(request.authorization.apiKeyName, request.authorization.apiKey);
+    const url = queryParams.toString()
+        ? `${finalUrl}?${queryParams.toString()}`
+        : finalUrl;
+
+    let body = undefined;
+    if (request.method !== 'GET' && request.body.type !== 'none') {
+        if (request.body.type === 'json') {
+            if (!headers['Content-Type']) headers['Content-Type'] = 'application/json';
+            // Replace variables in JSON body
+            body = replaceVariables(request.body.jsonData, currentEnvironment);
+        } else if (request.body.type === 'text') {
+            if (!headers['Content-Type']) headers['Content-Type'] = 'text/plain';
+            // Replace variables in text body
+            body = replaceVariables(request.body.textData, currentEnvironment);
+        } else if (request.body.type === 'form-data') {
+            const formData = new FormData();
+            request.body.formData
+                .filter(item => item.checked && item.key)
+                .forEach(item => {
+                    const key = replaceVariables(item.key, currentEnvironment);
+                    const value = replaceVariables(item.value, currentEnvironment);
+                    formData.append(key, value);
+                });
+            body = formData;
+            if (headers['Content-Type']) delete headers['Content-Type'];
         }
+    }
 
-        const url = queryParams.toString()
-            ? `${finalUrl}?${queryParams.toString()}`
-            : finalUrl;
-
-        let body = undefined;
-        if (request.method !== 'GET' && request.body.type !== 'none') {
-            if (request.body.type === 'json') {
-                if (!headers['Content-Type']) headers['Content-Type'] = 'application/json';
-                body = request.body.jsonData;
-            } else if (request.body.type === 'text') {
-                if (!headers['Content-Type']) headers['Content-Type'] = 'text/plain';
-                body = request.body.textData;
-            } else if (request.body.type === 'form-data') {
-                const formData = new FormData();
-                request.body.formData
-                    .filter(item => item.checked && item.key)
-                    .forEach(item => { formData.append(item.key, item.value); });
-                body = formData;
-                if (headers['Content-Type']) delete headers['Content-Type'];
-            }
+    return {
+        url,
+        options: {
+            method: request.method,
+            headers,
+            body
         }
-
-        return {
-            url,
-            options: {
-                method: request.method,
-                headers, // always send headers; browser handles multipart Content-Type
-                body
-            }
-        };
     };
+};
 
 
     // Per-request execution with its own AbortController (HTML behavior)
@@ -565,7 +595,7 @@ const ApiRequestBuilder = ({
 
         try {
             const results = [];
-            const totalBatches = Math.ceil(batchCount / Math.max(concurrency, 1));
+            const totalBatches = Math.ceil(loadConfig.totalUsers / Math.max(loadConfig.concurrency_level, 1));
 
             for (let batchIndex = 0; batchIndex < totalBatches; batchIndex++) {
                 // Respect STOP (don’t schedule new batches)
@@ -583,8 +613,8 @@ const ApiRequestBuilder = ({
                 const batchNumber = batchIndex + 1;
                 metricsRef.current.currentBatch = batchNumber;
 
-                const startIndex = batchIndex * concurrency;
-                const endIndex = Math.min(startIndex + concurrency, batchCount);
+                const startIndex = batchIndex * loadConfig.concurrency_level;
+                const endIndex = Math.min(startIndex + loadConfig.concurrency_level, loadConfig.totalUsers);
                 const requestsInBatch = endIndex - startIndex;
 
                 // console.log(`📦 Processing batch ${batchNumber}/${totalBatches} (${requestsInBatch} requests)`);
@@ -1077,10 +1107,6 @@ const ApiRequestBuilder = ({
             {(response || error) && (
                 <div className={styles.responseSection}>
                     <div className={styles.responseContainer}>
-                        {/* <h3 className={styles.responseTitle}>
-        {error ? '❌ Response (Error)' : (apiResponse?.ok ? '✅ Response (Success)' : '⚠️ Response')}
-      </h3> */}
-
                         {error ? (
                             <div className={styles.errorContainer}>
                                 <div className={styles.errorHeader}><strong>⚠️ Error Details:</strong></div>
@@ -1091,11 +1117,17 @@ const ApiRequestBuilder = ({
                             </div>
                         ) : (
                             apiResponse ? (
+                                // <ApiResponseViewer
+                                //     packet={apiResponse}
+                                //     onCopy={(pkt) => navigator.clipboard.writeText(JSON.stringify(pkt, null, 2))}
+                                //     onClear={() => { setResponse(null); setApiResponse(null); }}
+                                // />
                                 <ApiResponseViewer
                                     packet={apiResponse}
                                     onCopy={(pkt) => navigator.clipboard.writeText(JSON.stringify(pkt, null, 2))}
-                                    onClear={() => { setResponse(null); setApiResponse(null); }}
+                                //onClear={() => { setResponse(null); setApiResponse(null); }}
                                 />
+
                             ) : (
                                 <div className={styles.noResponseSection}>
                                     <p>No response captured during performance test.</p>
@@ -1494,227 +1526,7 @@ const FormDataTable = ({ items, onAdd, onUpdate, onRemove, onFileUpload, disable
     </div>
 );
 
-// --- Helpers ---
-const toHumanBytes = (n) => {
-    if (n == null || isNaN(n)) return '—';
-    const units = ['B', 'KB', 'MB', 'GB'];
-    let i = 0, v = Number(n);
-    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
-    return `${v.toFixed(v < 10 && i > 0 ? 1 : 0)} ${units[i]}`;
-};
 
-const statusPillColor = (code) => {
-    if (!code) return styles.pillDefault;
-    if (code >= 200 && code < 300) return styles.pillSuccess;
-    if (code >= 300 && code < 400) return styles.pillRedirect;
-    if (code >= 400 && code < 500) return styles.pillClientErr;
-    return styles.pillServerErr;
-};
-
-// Returns HTML with spans for keys/values; safe because we escape first.
-const highlightJSON = (data) => {
-    let json = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
-
-    // Escape HTML
-    json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-    // Keys  -> "key":
-    json = json.replace(
-        /("(?:\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")(\s*:)/g,
-        '<span class="jsonKey">$1</span>$2'
-    );
-
-    // String values -> : "value"
-    json = json.replace(
-        /(:\s*)"(?:\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*"/g,
-        (m) => m.replace(/"((?:\\u[\da-fA-F]{4}|\\[^\\"])*)"/, ': <span class="jsonString">"$1"</span>')
-    );
-
-    // Numbers
-    json = json.replace(/(:\s*)(-?\d+(?:\.\d+)?(?:e[+\-]?\d+)?)/gi, '$1<span class="jsonNumber">$2</span>');
-
-    // Booleans
-    json = json.replace(/(:\s*)(true|false)/gi, '$1<span class="jsonBoolean">$2</span>');
-
-    // null
-    json = json.replace(/(:\s*)(null)/gi, '$1<span class="jsonNull">$2</span>');
-
-    return json;
-};
-
-
-// --- Postman-like Response Viewer ---
-const ApiResponseViewer = ({ packet, onCopy, onClear }) => {
-    const [tab, setTab] = React.useState(packet?.json != null ? 'json' : 'raw');
-
-    const [isCopied, setIsCopied] = useState(false);
-
-    useEffect(() => {
-        if (isCopied) {
-            const timer = setTimeout(() => {
-                setIsCopied(false);
-            }, 3000);
-
-            return () => clearTimeout(timer);
-        }
-    }, [isCopied]);
-
-    const handleCopy = () => {
-        onCopy?.(packet.json);
-        setIsCopied(true);
-    };
-
-
-    const lengthHeader = packet?.responseHeaders?.['content-length'];
-    const byteSize = lengthHeader
-        ? parseInt(lengthHeader, 10)
-        : (typeof packet?.rawText === 'string' ? new TextEncoder().encode(packet.rawText).length : undefined);
-
-
-
-    return (
-        <div className={styles.respCard}>
-            {/* Header */}
-            <div className={styles.respHeader}>
-                <div className={styles.left}>
-                    <span className={`${styles.statusPill} ${statusPillColor(packet?.status)}`}>
-                        {packet?.status ?? '—'} {packet?.statusText || ''}
-                    </span>
-                    <span className={styles.metaChip}><strong>Time:</strong> {Math.round(packet?.responseTime ?? 0)} ms</span>
-                    <span className={styles.metaChip}><strong>Size:</strong> {toHumanBytes(byteSize)}</span>
-                </div>
-                <div className={styles.right}>
-                    <button
-            className={`${styles.ghostBtn} ${isCopied ? styles.copied : ''}`}
-            onClick={handleCopy}
-            title={isCopied ? "Copied!" : "Copy full response JSON"}
-            style={{
-                transition: 'all 0.2s ease-in-out'
-            }}
-        >
-            <div style={{
-                transition: 'transform 0.2s ease-in-out',
-                transform: isCopied ? 'scale(1.1)' : 'scale(1)'
-            }}>
-                {isCopied ? (
-                    <CheckIcon style={{ width: '16px', height: '16px', color: '#4ade80' }} />
-                ) : (
-                    <DocumentDuplicateIcon style={{ width: '16px', height: '16px', color: '#ffff' }} />
-                )}
-            </div>
-            {isCopied ? 'Copied' : 'Copy'}
-        </button>
-
-                </div>
-            </div>
-
-            {/* URL + Method
-            <div className={styles.reqLine}>
-                <span className={styles.methodBadge}>{packet?.method || '—'}</span>
-                <span className={styles.urlText} title={packet?.url}>{packet?.url}</span>
-            </div> */}
-
-            {packet?.error && (
-                <div className={styles.errorStrip}>
-                    <strong>Error:</strong> {packet.error}
-                </div>
-            )}
-
-            {/* Tabs */}
-            <div className={styles.tabBar}>
-                <button
-                    className={`${styles.tabBtn} ${tab === 'json' ? styles.tabActive : ''}`}
-                    onClick={() => setTab('json')}
-                    disabled={packet?.json == null}
-                    title={packet?.json == null ? 'No JSON body' : 'Parsed JSON'}
-                >
-                    JSON
-                </button>
-                <button
-                    className={`${styles.tabBtn} ${tab === 'raw' ? styles.tabActive : ''}`}
-                    onClick={() => setTab('raw')}
-                >
-                    Raw
-                </button>
-                <button
-                    className={`${styles.tabBtn} ${tab === 'headers' ? styles.tabActive : ''}`}
-                    onClick={() => setTab('headers')}
-                >
-                    Headers
-                </button>
-                <button
-                    className={`${styles.tabBtn} ${tab === 'request' ? styles.tabActive : ''}`}
-                    onClick={() => setTab('request')}
-                >
-                    Request
-                </button>
-            </div>
-
-            {/* Panels */}
-            <div className={styles.panel}>
-                {/* {tab === 'json' && (
-                    <pre className={styles.codeBlock} data-json="true">
-                        {JSON.stringify(packet?.json, null, 2)}
-                    </pre>
-                )} */}
-                {tab === 'json' && (
-                    <pre className={styles.codeBlock}>
-                        <code
-                            dangerouslySetInnerHTML={{
-                                __html: highlightJSON(packet?.json ?? packet?.rawText ?? '')
-                            }}
-                        />
-                    </pre>
-                )}
-
-                {tab === 'raw' && (
-                    <pre className={styles.codeBlock}>
-                        {typeof packet?.rawText === 'string' ? packet.rawText : JSON.stringify(packet?.rawText, null, 2)}
-                    </pre>
-                )}
-                {tab === 'headers' && (
-                    <div className={styles.kvGrid}>
-                        {Object.entries(packet?.responseHeaders || {}).map(([k, v]) => (
-                            <React.Fragment key={k}>
-                                <div className={styles.k}>{k}</div>
-                                <div className={styles.v}>{v}</div>
-                            </React.Fragment>
-                        ))}
-                        {Object.keys(packet?.responseHeaders || {}).length === 0 && (
-                            <div className={styles.emptyNote}>No response headers</div>
-                        )}
-                    </div>
-                )}
-                {tab === 'request' && (
-                    <div className={styles.reqPanel}>
-                        <div className={styles.reqGroup}>
-                            <div className={styles.reqTitle}>Request Headers</div>
-                            <div className={styles.kvGrid}>
-                                {Object.entries(packet?.requestHeaders || {}).map(([k, v]) => (
-                                    <React.Fragment key={k}>
-                                        <div className={styles.k}>{k}</div>
-                                        <div className={styles.v}>{String(v)}</div>
-                                    </React.Fragment>
-                                ))}
-                                {Object.keys(packet?.requestHeaders || {}).length === 0 && (
-                                    <div className={styles.emptyNote}>No request headers</div>
-                                )}
-                            </div>
-                        </div>
-                        <div className={styles.reqGroup}>
-                            <div className={styles.reqTitle}>Request Body</div>
-                            <pre className={styles.codeBlock}>
-                                {typeof packet?.requestBodyPreview === 'string'
-                                    ? packet.requestBodyPreview
-                                    : JSON.stringify(packet?.requestBodyPreview, null, 2)}
-                            </pre>
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-};
 
 
 export default ApiRequestBuilder;

@@ -3,9 +3,9 @@ import { createSlice } from '@reduxjs/toolkit';
 
 // Initial state
 const initialState = {
-  totalUsers: 500,
-  duration: 5,
-  rampupTime: '1m',
+  totalUsers: 1,
+  concurrency_level: 1,
+  rampupTimeOut: '1m',
   rampupSteps: '3',
 };
 
@@ -15,8 +15,8 @@ const loadConfigSlice = createSlice({
   reducers: {
     setLoadConfig: (state, action) => {
       state.totalUsers = action.payload.totalUsers;
-      state.duration = action.payload.duration;
-      state.rampupTime = action.payload.rampupTime;
+      state.concurrency_level = action.payload.concurrency_level;
+      state.rampupTimeOut = action.payload.rampupTimeOut;
       state.rampupSteps = action.payload.rampupSteps;
     },
     resetLoadConfig: () => initialState,
